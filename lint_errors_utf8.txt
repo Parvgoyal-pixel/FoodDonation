@@ -1,0 +1,49 @@
+﻿
+> food-donation-app@0.0.0 lint
+> eslint .
+
+
+C:\Users\PARV\Documents\AI\Project Donation2.0\server\index.js
+  12:14  error  'process' is not defined  no-undef
+  24:18  error  'process' is not defined  no-undef
+
+C:\Users\PARV\Documents\AI\Project Donation2.0\server\routes\users.js
+  24:17  error  'password' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+C:\Users\PARV\Documents\AI\Project Donation2.0\src\App.jsx
+  1:10  error  'useState' is defined but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+C:\Users\PARV\Documents\AI\Project Donation2.0\src\components\Navbar.jsx
+  5:10  error  'motion' is defined but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+C:\Users\PARV\Documents\AI\Project Donation2.0\src\context\DataContext.jsx
+   22:8   warning  React Hook useEffect has a missing dependency: 'currentUser'. Either include it or remove the dependency array                  react-hooks/exhaustive-deps
+  101:18  error    'error' is defined but never used                                                                                               no-unused-vars
+  173:28  error    'role' is defined but never used                                                                                                no-unused-vars
+  210:14  error    Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+C:\Users\PARV\Documents\AI\Project Donation2.0\src\pages\DonorDashboard.jsx
+  6:10  error  'motion' is defined but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+C:\Users\PARV\Documents\AI\Project Donation2.0\src\pages\Home.jsx
+   4:10  error  'motion' is defined but never used. Allowed unused vars must match /^[A-Z_]/u             no-unused-vars
+  33:12  error  'scrolled' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+C:\Users\PARV\Documents\AI\Project Donation2.0\src\pages\Landing.jsx
+   4:10  error  'motion' is defined but never used. Allowed unused vars must match /^[A-Z_]/u          no-unused-vars
+  12:8   error  'communityImg' is defined but never used. Allowed unused vars must match /^[A-Z_]/u    no-unused-vars
+  13:8   error  'volunteerImg' is defined but never used. Allowed unused vars must match /^[A-Z_]/u    no-unused-vars
+  14:8   error  'childEatingImg' is defined but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+C:\Users\PARV\Documents\AI\Project Donation2.0\src\pages\Login.jsx
+  1:27  error  'useEffect' is defined but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+C:\Users\PARV\Documents\AI\Project Donation2.0\src\pages\ReceiverDashboard.jsx
+  6:10  error  'motion' is defined but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+C:\Users\PARV\Documents\AI\Project Donation2.0\src\pages\VolunteerDashboard.jsx
+  9:12  error  'showMap' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u     no-unused-vars
+  9:21  error  'setShowMap' is assigned a value but never used. Allowed unused vars must match /^[A-Z_]/u  no-unused-vars
+
+Γ£û 20 problems (19 errors, 1 warning)
+

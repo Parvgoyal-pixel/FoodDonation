@@ -22,43 +22,38 @@ const MotivationCard = () => {
     const quote = QUOTES[index];
 
     return (
-        <div className="card text-white relative overflow-hidden"
-            style={{
-                background: 'linear-gradient(135deg, #f97316 0%, #ea580c 100%)',  // Feeding America Orange
-                border: 'none',
-                padding: '2rem',
-                minHeight: '200px',
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'center'
-            }}>
+        <div className="relative overflow-hidden rounded-[2.5rem] min-h-[180px] flex flex-col justify-center p-6 group">
+            {/* Glass Background */}
+            <div className="absolute inset-0 bg-slate-900/90 backdrop-blur-md border border-white/10 z-0 transition-all duration-500 group-hover:scale-105" />
+            
+            {/* Ambient Glows */}
+            <div className="absolute top-0 right-0 w-32 h-32 bg-orange-500/30 rounded-full blur-[50px] pointer-events-none" />
+            <div className="absolute bottom-0 left-0 w-32 h-32 bg-emerald-500/20 rounded-full blur-[50px] pointer-events-none" />
 
-            <div style={{ position: 'absolute', top: '1rem', left: '1rem', opacity: 0.2 }}>
-                <Quote size={64} fill="white" />
+            {/* Icon */}
+            <div className="absolute top-4 left-4 opacity-10 rotate-12">
+                <Quote size={60} className="text-white" />
             </div>
 
             <div className="relative z-10 text-center">
-                <p style={{ fontSize: '1.25rem', fontStyle: 'italic', marginBottom: '1rem', lineHeight: 1.4 }}>
+                <p className="text-lg font-medium text-slate-200 italic leading-relaxed mb-4 relative drop-shadow-md">
                     "{quote.text}"
                 </p>
-                <div style={{ fontSize: '0.9rem', fontWeight: 'bold', opacity: 0.9 }}>
-                    — {quote.author}
+                <div className="inline-block px-3 py-0.5 rounded-full bg-white/5 border border-white/10 backdrop-blur-sm">
+                    <span className="text-[10px] font-bold text-orange-400 tracking-widest uppercase">
+                        — {quote.author}
+                    </span>
                 </div>
             </div>
 
             {/* Progress Dots */}
-            <div className="flex justify-center gap-2 mt-6">
+            <div className="flex justify-center gap-2 mt-6 relative z-10">
                 {QUOTES.map((_, i) => (
                     <div
                         key={i}
-                        style={{
-                            width: '8px',
-                            height: '8px',
-                            borderRadius: '50%',
-                            background: 'white',
-                            opacity: i === index ? 1 : 0.3,
-                            transition: 'opacity 0.3s ease'
-                        }}
+                        className={`h-1.5 rounded-full transition-all duration-300 ${
+                            i === index ? 'w-5 bg-orange-400' : 'w-1.5 bg-slate-700'
+                        }`}
                     />
                 ))}
             </div>

@@ -17,7 +17,7 @@ const VolunteerDashboard = () => {
     const markers = getMapMarkers('volunteer');
 
     return (
-        <div className="container" style={{ padding: '2rem 1rem', minHeight: 'calc(100vh - 80px)' }}>
+        <div className="container" style={{ padding: '2rem 1rem', paddingTop: '7rem', minHeight: '100vh' }}>
             <header className="mb-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-md">
                 <div>
                     <div className="flex items-center gap-sm mb-2">

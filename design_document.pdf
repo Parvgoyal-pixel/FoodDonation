@@ -1,0 +1,125 @@
+# Project Donation 2.0 (Project-Welfare) Design Document
+
+## System Overview
+Project Donation 2.0 is a web-based platform designed to facilitate the donation process between donors and receivers (NGOs, shelters, etc.), with volunteers assisting in logistics. The platform streamlines item donation, tracking, and management.
+
+## 1. Overall Architecture Diagram
+This diagram illustrates the high-level components of the system and their interactions.
+
+```mermaid
+graph TD
+    subgraph Client_Side [Client Side - React/Vite]
+        UI[User Interface]
+        State[DataContext / ToastContext]
+        Router[React Router]
+    end
+
+    subgraph Server_Side [Server Side - Node.js/Express]
+        API[Express API Routes]
+        Auth[Auth Middleware]
+        Controllers[Logic Handlers]
+    end
+
+    subgraph Data_Layer [Data Layer - MongoDB]
+        DB[(Mongoose Models)]
+    end
+
+    UI <--> State
+    UI <--> Router
+    UI -- HTTPS Requests --> API
+    API <--> Auth
+    API <--> Controllers
+    Controllers <--> DB
+```
+
+## 2. Use-case Diagram
+The use-case diagram defines the interactions between different actors (Donor, Receiver, Volunteer) and the system.
+
+```mermaid
+graph LR
+    Donor((Donor))
+    Receiver((Receiver))
+    Volunteer((Volunteer))
+    Admin((Admin))
+
+    subgraph "Project Donation 2.0"
+        UC1(Register/Login)
+        UC2(Post Donation)
+        UC3(Browse Needs)
+        UC4(Accept Donation)
+        UC5(Update Status)
+        UC6(Manage Users)
+        UC7(Provide Feedback)
+    end
+
+    Donor --> UC1
+    Donor --> UC2
+    Donor --> UC3
+    Donor --> UC7
+
+    Receiver --> UC1
+    Receiver --> UC3
+    Receiver --> UC4
+    Receiver --> UC7
+
+    Volunteer --> UC1
+    Volunteer --> UC5
+    Volunteer --> UC7
+
+    Admin --> UC6
+```
+
+## 3. Activity Diagram (Donation Workflow)
+This diagram shows the logical flow of a donation from creation to completion.
+
+```mermaid
+graph TD
+    Start([Start]) --> Login[Donor logs in]
+    Login --> Browse[Donor browses Receiver needs]
+    Browse --> Form[Donor fills Donation Form]
+    Form --> Pending[System saves Donation as 'Pending']
+    Pending --> Review{Receiver reviews?}
+    Review -- Accepted --> StatusAcc[Status updated to 'Accepted']
+    Review -- Rejected --> StatusCan[Status updated to 'Cancelled']
+    StatusAcc --> Notify[Volunteer notified]
+    Notify --> Transit[Status updated to 'In Transit']
+    Transit --> Delivery[Item delivered]
+    Delivery --> Delivered[Status updated to 'Delivered']
+    Delivered --> Feedback[Donor/Receiver provide feedback]
+    StatusCan --> Feedback
+    Feedback --> End([Stop])
+```
+
+## 4. Solution Diagram
+The solution diagram illustrates how specific components like the Frontend, Backend, and Database interact to solve the donation tracking problem.
+
+```mermaid
+sequenceDiagram
+    participant User as Donor/Receiver
+    participant FE as React Frontend
+    participant BE as Express Backend
+    participant DB as MongoDB
+
+    User->>FE: Submits Donation Form
+    FE->>BE: POST /api/donations
+    BE->>DB: Save Donation Document
+    DB-->>BE: Document Saved
+    BE-->>FE: Return JSON Response
+    FE->>User: Show Success Notification
+    
+    Note over User,DB: Status Update Flow
+    
+    User->>FE: Accepts Donation
+    FE->>BE: PUT /api/donations/:id (Status: Accepted)
+    BE->>DB: Update Status
+    DB-->>BE: Update Confirmed
+    BE-->>FE: Return Updated Donation
+    FE->>User: Update Dashboard UI
+```
+
+## Technology Stack
+- **Frontend**: React.js, Vite, Tailwind CSS, Framer Motion
+- **Backend**: Node.js, Express.js
+- **Database**: MongoDB (Mongoose)
+- **Authentication**: JWT (JSON Web Tokens)
+- **State Management**: React Context API

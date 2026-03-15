@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { MapPin, Users, Heart, ArrowRight, AlertTriangle } from 'lucide-react';
+import { MapPin, Users, Heart, ArrowRight, AlertTriangle, CheckCircle } from 'lucide-react';
+import { motion } from 'framer-motion';
 
 // Import local images
 import heroBg from '../assets/images/Header.png';
@@ -12,257 +13,246 @@ import communityImg from '../assets/images/header_bg.png';
 import volunteerImg from '../assets/images/volunteer.png';
 import childEatingImg from '../assets/images/child_eating.png';
 
+const fadeInUp = {
+    hidden: { opacity: 0, y: 60 },
+    visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } }
+};
+
+const staggerContainer = {
+    hidden: { opacity: 0 },
+    visible: {
+        opacity: 1,
+        transition: {
+            staggerChildren: 0.2
+        }
+    }
+};
+
 const Landing = () => {
     return (
-        <div className="landing-page">
-            {/* Hero Section with Indian Context Background */}
-            <section className="hero relative flex items-center justify-center" style={{
-                height: '75vh',
-                minHeight: '600px',
-                backgroundImage: `url(${heroBg})`,
-                backgroundSize: 'cover',
-                backgroundPosition: 'center',
-                color: 'white'
-            }}>
-                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-black/30"></div>
+        <div className="landing-page overflow-x-hidden">
+            {/* Hero Section with Parallax Effect */}
+            <section className="hero relative flex items-center justify-center min-h-[90vh] overflow-hidden">
+                <div 
+                    className="absolute inset-0 bg-cover bg-center bg-no-repeat transform scale-105"
+                    style={{ backgroundImage: `url(${heroBg})` }}
+                >
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/60 to-black/30"></div>
+                </div>
 
-                <div className="container relative z-10 text-center flex flex-col items-center gap-lg">
-                    <div className="glass px-6 py-2 rounded-full mb-4 animate-pulse border-none bg-white/10 text-orange-200 font-bold tracking-wider uppercase text-sm">
+                <div className="container relative z-10 flex flex-col items-center text-center px-4">
+                    <motion.div 
+                        initial={{ opacity: 0, y: -20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.8 }}
+                        className="glass px-6 py-2 rounded-full mb-6 border border-white/10 bg-white/5 text-orange-300 font-bold tracking-widest uppercase text-xs sm:text-sm backdrop-blur-md"
+                    >
                         Join the Movement to End Hunger
-                    </div>
-                    <h1 style={{ fontSize: '4.5rem', fontWeight: '900', lineHeight: 1.1, textShadow: '0 4px 10px rgba(0,0,0,0.5)' }}>
+                    </motion.div>
+                    
+                    <motion.h1 
+                        initial={{ opacity: 0, scale: 0.9 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ duration: 0.8, delay: 0.2 }}
+                        className="text-5xl md:text-7xl lg:text-8xl font-black leading-tight text-white mb-6 drop-shadow-2xl"
+                    >
                         Feed India. <br />
-                        <span style={{ color: '#FF9933' }}>Feed Hope.</span>
-                    </h1>
-                    <p style={{ fontSize: '1.4rem', maxWidth: '700px', margin: '0 auto', color: '#e0e0e0', fontWeight: '500' }}>
-                        Connect directly with local langars, shelters, and orphanages. Your surplus food can save a life today.
-                    </p>
-                    <div className="flex gap-md mt-8">
-                        <Link to="/login" className="btn btn-primary" style={{ padding: '1.2rem 3rem', fontSize: '1.2rem', borderRadius: '50px', boxShadow: '0 0 20px rgba(255, 153, 51, 0.4)' }}>
-                            Donate Food Now <ArrowRight size={24} />
+                        <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-amber-600">
+                            Feed Hope.
+                        </span>
+                    </motion.h1>
+
+                    <motion.p 
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ duration: 0.8, delay: 0.4 }}
+                        className="text-lg md:text-2xl text-gray-200 max-w-2xl mb-10 font-light leading-relaxed"
+                    >
+                        Connect directly with local langars, shelters, and orphanages. 
+                        Your surplus food can save a life today.
+                    </motion.p>
+                    
+                    <motion.div 
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.8, delay: 0.6 }}
+                        className="flex flex-col sm:flex-row gap-4"
+                    >
+                        <Link to="/login" className="group relative px-8 py-4 bg-orange-600 text-white font-bold rounded-full overflow-hidden shadow-lg hover:shadow-orange-500/50 transition-all duration-300">
+                            <span className="relative z-10 flex items-center gap-2 text-lg">
+                                Donate Food Now <ArrowRight className="group-hover:translate-x-1 transition-transform" />
+                            </span>
+                            <div className="absolute inset-0 bg-gradient-to-r from-orange-500 to-amber-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                         </Link>
-                    </div>
+                        <Link to="/register" className="px-8 py-4 bg-white/10 backdrop-blur-md border border-white/20 text-white font-bold rounded-full hover:bg-white/20 transition-all duration-300 text-lg">
+                            Register as Volunteer
+                        </Link>
+                    </motion.div>
                 </div>
             </section>
 
             {/* Impact Stats */}
-            <section style={{ padding: '4rem 0', background: 'white' }}>
+            <section className="py-20 bg-white relative z-20 -mt-10 rounded-t-[3rem] shadow-2xl">
                 <div className="container">
-                    <div className="grid-3" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '2rem' }}>
-                        <div className="card text-center flex flex-col items-center gap-sm">
-                            <div className="icon-box" style={{ background: '#dcfce7', padding: '1rem', borderRadius: '50%', color: 'var(--color-primary)' }}>
-                                <Heart size={32} />
-                            </div>
-                            <h3 style={{ fontSize: '2.5rem', fontWeight: 'bold' }}>8B+</h3>
-                            <p className="text-muted">Pounds Rescued</p>
-                        </div>
-                        <div className="card text-center flex flex-col items-center gap-sm">
-                            <div className="icon-box" style={{ background: '#dbeafe', padding: '1rem', borderRadius: '50%', color: 'var(--color-secondary)' }}>
-                                <Users size={32} />
-                            </div>
-                            <h3 style={{ fontSize: '2.5rem', fontWeight: 'bold' }}>350+</h3>
-                            <p className="text-muted">Partner Agencies</p>
-                        </div>
-                        <div className="card text-center flex flex-col items-center gap-sm">
-                            <div className="icon-box" style={{ background: '#fef3c7', padding: '1rem', borderRadius: '50%', color: '#d97706' }}>
-                                <MapPin size={32} />
-                            </div>
-                            <h3 style={{ fontSize: '2.5rem', fontWeight: 'bold' }}>50</h3>
-                            <p className="text-muted">States Covered</p>
-                        </div>
-                    </div>
+                    <motion.div 
+                        variants={staggerContainer}
+                        initial="hidden"
+                        whileInView="visible"
+                        viewport={{ once: true }}
+                        className="grid grid-cols-1 md:grid-cols-3 gap-8"
+                    >
+                        {[
+                            { icon: Heart, val: "8B+", label: "Pounds Rescued", color: "text-green-500", bg: "bg-green-100" },
+                            { icon: Users, val: "350+", label: "Partner Agencies", color: "text-blue-500", bg: "bg-blue-100" },
+                            { icon: MapPin, val: "50", label: "States Covered", color: "text-amber-500", bg: "bg-amber-100" }
+                        ].map((stat, idx) => (
+                            <motion.div key={idx} variants={fadeInUp} className="flex flex-col items-center text-center p-6 rounded-2xl hover:bg-gray-50 transition-colors">
+                                <div className={`p-4 rounded-full ${stat.bg} ${stat.color} mb-4`}>
+                                    <stat.icon size={40} />
+                                </div>
+                                <h3 className="text-4xl md:text-5xl font-black text-gray-800 mb-2">{stat.val}</h3>
+                                <p className="text-gray-500 font-medium uppercase tracking-wide">{stat.label}</p>
+                            </motion.div>
+                        ))}
+                    </motion.div>
                 </div>
             </section>
 
-            {/* Who We Help - New Cards Section */}
-            <section style={{ padding: '4rem 0', background: '#fff7ed' }}>
+            {/* Who We Help */}
+            <section className="py-24 bg-orange-50">
                 <div className="container">
-                    <div className="text-center mb-10">
-                        <h2 style={{ fontSize: '2.5rem', fontWeight: 'bold', color: '#9a3412' }}>Who We Help</h2>
-                        <div style={{ width: '60px', height: '4px', background: '#ea580c', margin: '0.5rem auto' }}></div>
-                        <p className="text-muted" style={{ maxWidth: '600px', margin: '1rem auto' }}>
-                            We ensure your support reaches the most vulnerable members of our society.
+                    <motion.div 
+                        initial={{ opacity: 0, y: 20 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        className="text-center mb-16"
+                    >
+                        <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-4">Who We Help</h2>
+                        <div className="w-24 h-1.5 bg-orange-500 mx-auto rounded-full"></div>
+                        <p className="mt-6 text-xl text-gray-600 max-w-2xl mx-auto">
+                            We ensure your support reaches the most vulnerable members of our society with dignity and care.
                         </p>
-                    </div>
-                    <div className="grid-3" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '2rem' }}>
-                        {/* Card 1: Orphanages */}
-                        <div className="card p-0 overflow-hidden border-none shadow-md hover:shadow-lg transition-all bg-white">
-                            <div style={{ height: '220px', overflow: 'hidden' }}>
-                                <img src={orphanageImg} alt="Orphanage" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                            </div>
-                            <div className="p-6">
-                                <h3 className="text-xl font-bold mb-2 text-gray-800">Orphanage Homes</h3>
-                                <p className="text-muted text-sm">Providing nutritious meals and happiness to children in orphanages across the city.</p>
-                            </div>
-                        </div>
-
-                        {/* Card 2: Old Age Homes */}
-                        <div className="card p-0 overflow-hidden border-none shadow-md hover:shadow-lg transition-all bg-white">
-                            <div style={{ height: '220px', overflow: 'hidden' }}>
-                                <img src={oldAgeImg} alt="Old Age Home" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                            </div>
-                            <div className="p-6">
-                                <h3 className="text-xl font-bold mb-2 text-gray-800">Old Age Homes</h3>
-                                <p className="text-muted text-sm">Delivering respect and comfort food to our elders who have been abandoned or are in need.</p>
-                            </div>
-                        </div>
-
-                        {/* Card 3: Homeless Families */}
-                        <div className="card p-0 overflow-hidden border-none shadow-md hover:shadow-lg transition-all bg-white">
-                            <div style={{ height: '220px', overflow: 'hidden' }}>
-                                <img src={homelessImg} alt="Homeless Families" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                            </div>
-                            <div className="p-6">
-                                <h3 className="text-xl font-bold mb-2 text-gray-800">Homeless Families</h3>
-                                <p className="text-muted text-sm">Supporting migrant labor families and those living on the streets with dignity.</p>
-                            </div>
-                        </div>
-                    </div>
+                    </motion.div>
+                    
+                    <motion.div 
+                        variants={staggerContainer}
+                        initial="hidden"
+                        whileInView="visible"
+                        viewport={{ once: true }}
+                        className="grid grid-cols-1 md:grid-cols-3 gap-8"
+                    >
+                        {[
+                            { img: orphanageImg, title: "Orphanage Homes", desc: "Providing nutritious meals and happiness to children in orphanages." },
+                            { img: oldAgeImg, title: "Old Age Homes", desc: "Delivering respect and comfort food to our elders who have been abandoned." },
+                            { img: homelessImg, title: "Homeless Families", desc: "Supporting migrant labor families and those living on the streets." }
+                        ].map((item, idx) => (
+                            <motion.div 
+                                key={idx} 
+                                variants={fadeInUp}
+                                whileHover={{ y: -10 }}
+                                className="bg-white rounded-3xl overflow-hidden shadow-xl hover:shadow-2xl transition-all duration-300"
+                            >
+                                <div className="h-64 overflow-hidden">
+                                    <img src={item.img} alt={item.title} className="w-full h-full object-cover transform hover:scale-110 transition-transform duration-700" />
+                                </div>
+                                <div className="p-8">
+                                    <h3 className="text-2xl font-bold text-gray-800 mb-3">{item.title}</h3>
+                                    <p className="text-gray-600 leading-relaxed">{item.desc}</p>
+                                </div>
+                            </motion.div>
+                        ))}
+                    </motion.div>
                 </div>
             </section>
 
-            {/* The Reality of Hunger - Redesigned Section with Image Background */}
-            <section style={{
-                padding: '8rem 0',
-                color: 'white',
-                position: 'relative',
-                overflow: 'hidden',
-                backgroundImage: `url(${realityImg})`,
-                backgroundSize: 'cover',
-                backgroundPosition: 'center',
-                backgroundAttachment: 'fixed'
-            }}>
-                {/* High-contrast dark overlay */}
-                <div style={{
-                    position: 'absolute',
-                    inset: 0,
-                    background: 'linear-gradient(to right, rgba(2, 6, 23, 0.95) 0%, rgba(2, 6, 23, 0.8) 50%, rgba(2, 6, 23, 0.6) 100%)',
-                    zIndex: 1
-                }}></div>
+            {/* The Reality (Parallax) */}
+            <section className="relative py-32 bg-fixed bg-cover bg-center flex items-center" style={{ backgroundImage: `url(${realityImg})` }}>
+                <div className="absolute inset-0 bg-gray-900/90"></div>
+                <div className="container relative z-10">
+                    <div className="max-w-4xl mx-auto text-center">
+                        <motion.div 
+                            initial={{ opacity: 0, scale: 0.8 }}
+                            whileInView={{ opacity: 1, scale: 1 }}
+                            viewport={{ once: true }}
+                            className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-red-500/50 bg-red-500/10 text-red-400 font-bold uppercase text-xs tracking-widest mb-8"
+                        >
+                            <span className="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+                            The Global Reality
+                        </motion.div>
+                        
+                        <motion.h2 
+                            initial={{ opacity: 0, y: 30 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            viewport={{ once: true }}
+                            className="text-4xl md:text-6xl font-black text-white mb-16 leading-tight"
+                        >
+                            Hunger kills more people than <span className="text-orange-500">AIDS, malaria</span> and terrorism combined.
+                        </motion.h2>
 
-                <div className="container relative z-10 flex flex-col items-center text-center">
-                    <div className="max-w-4xl">
-                        <div className="inline-flex items-center gap-sm px-4 py-2 rounded-full glass-effect mb-6 border border-red-500/30">
-                            <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse"></div>
-                            <span className="text-xs font-bold uppercase tracking-widest text-red-500">The Global Reality</span>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-16">
+                            {[
+                                { icon: AlertTriangle, val: "190 Million+", text: "Indians go to bed hungry every single night.", color: "text-red-500", border: "border-red-500/30" },
+                                { icon: Users, val: "1/3rd", text: "Of the world's malnourished children live in India.", color: "text-orange-500", border: "border-orange-500/30" }
+                            ].map((stat, idx) => (
+                                <motion.div 
+                                    key={idx}
+                                    initial={{ opacity: 0, x: idx === 0 ? -50 : 50 }}
+                                    whileInView={{ opacity: 1, x: 0 }}
+                                    viewport={{ once: true }}
+                                    className={`p-8 rounded-3xl bg-white/5 backdrop-blur-sm border ${stat.border} hover:bg-white/10 transition-colors`}
+                                >
+                                    <stat.icon className={`w-12 h-12 ${stat.color} mb-6 mx-auto`} />
+                                    <h4 className="text-5xl font-black text-white mb-4">{stat.val}</h4>
+                                    <p className="text-xl text-gray-300 font-medium">{stat.text}</p>
+                                </motion.div>
+                            ))}
                         </div>
 
-                        <h2 style={{ fontSize: '3.5rem', fontWeight: '900', marginBottom: '2.5rem', lineHeight: 1.1, letterSpacing: '-1px' }}>
-                            Hunger kills more people than <span className="text-gradient-orange">AIDS, malaria</span> and terrorism combined.
-                        </h2>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mt-12 mb-16">
-                            <div className="glass-card p-8 flex flex-col items-center gap-4 text-center">
-                                <div className="p-4 rounded-2xl bg-red-500/20 text-red-500 border border-red-500/20 shadow-glow-orange mb-2">
-                                    <AlertTriangle size={36} />
-                                </div>
-                                <div>
-                                    <h4 className="text-4xl font-black text-white">190 Million+</h4>
-                                    <p className="text-slate-300 text-lg font-medium mt-2">Indians go to bed hungry <br /> every single night.</p>
-                                </div>
-                            </div>
-
-                            <div className="glass-card p-8 flex flex-col items-center gap-4 text-center">
-                                <div className="p-4 rounded-2xl bg-orange-500/20 text-orange-500 border border-orange-500/20 shadow-glow-orange mb-2">
-                                    <Users size={36} />
-                                </div>
-                                <div>
-                                    <h4 className="text-4xl font-black text-white">1/3rd</h4>
-                                    <p className="text-slate-300 text-lg font-medium mt-2">Of the world's malnourished <br /> children live in India.</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="flex flex-col sm:flex-row items-center justify-center gap-lg">
-                            <Link to="/register" className="btn btn-primary hover-glow-orange" style={{
-                                padding: '1.5rem 3.5rem',
-                                fontSize: '1.25rem',
-                                background: 'linear-gradient(135deg, #f97316 0%, #ea580c 100%)',
-                                border: 'none',
-                                borderRadius: '16px',
-                                boxShadow: '0 10px 25px -5px rgba(249, 115, 22, 0.4)'
-                            }}>
-                                Join the Rescue Mission
+                        <motion.div
+                             initial={{ opacity: 0, y: 20 }}
+                             whileInView={{ opacity: 1, y: 0 }}
+                             viewport={{ once: true }}
+                        >
+                            <Link to="/register" className="inline-flex items-center gap-3 px-10 py-5 bg-gradient-to-r from-orange-600 to-red-600 text-white text-xl font-bold rounded-full shadow-lg hover:shadow-orange-500/40 hover:-translate-y-1 transition-all duration-300">
+                                Join the Rescue Mission <ArrowRight />
                             </Link>
-                        </div>
-
-                        <div className="mt-12 glass-effect p-6 rounded-2xl inline-block border border-white/10">
-                            <p className="text-slate-200 text-sm font-medium italic">
-                                "Surplus food at weddings and events often goes to waste while others go hungry. <br /> Your small action can make a life-saving difference."
-                            </p>
-                        </div>
+                        </motion.div>
                     </div>
                 </div>
             </section>
 
-            {/* Impact Stories - Multiple Images as Cards */}
-            <section style={{ padding: '6rem 0', background: 'white' }}>
+             {/* How It Works */}
+             <section className="py-24 bg-slate-50">
                 <div className="container">
-                    <div className="text-center mb-12">
-                        <h2 style={{ fontSize: '2.5rem', fontWeight: 'bold', color: '#0f172a' }}>Impact in Action</h2>
-                        <p className="text-muted" style={{ maxWidth: '600px', margin: '0 auto' }}>See how your donations are transforming lives every single day across the country.</p>
-                    </div>
+                    <motion.div 
+                        initial={{ opacity: 0 }}
+                        whileInView={{ opacity: 1 }}
+                        className="text-center mb-20"
+                    >
+                        <h2 className="text-4xl md:text-5xl font-bold text-gray-900">How It Works</h2>
+                    </motion.div>
 
-                    <div className="grid-3" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '2rem' }}>
-                        {/* Card 1 */}
-                        <div className="card overflow-hidden p-0 border-none shadow-lg hover:shadow-xl transition-all h-full flex flex-col">
-                            <div style={{ width: '100%', height: '192px' }}>
-                                <img src={communityImg} alt="Community Langars" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                            </div>
-                            <div className="p-6 flex-1 flex flex-col">
-                                <h3 className="text-xl font-bold mb-2">Community Langars</h3>
-                                <p className="text-muted text-sm mb-4">Local shelters receiving fresh produce to support families in need during the holidays.</p>
-                                <div className="mt-auto text-primary font-bold text-sm">Read Story →</div>
-                            </div>
-                        </div>
-
-                        {/* Card 2 */}
-                        <div className="card overflow-hidden p-0 border-none shadow-lg hover:shadow-xl transition-all h-full flex flex-col">
-                            <div style={{ width: '100%', height: '192px' }}>
-                                <img src={volunteerImg} alt="Volunteer" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                            </div>
-                            <div className="p-6 flex-1 flex flex-col">
-                                <h3 className="text-xl font-bold mb-2">Volunteer Heroes</h3>
-                                <p className="text-muted text-sm mb-4">Meet Sarah, who has rescued over 500 meals this month alone using our app.</p>
-                                <div className="mt-auto text-primary font-bold text-sm">Read Story →</div>
-                            </div>
-                        </div>
-
-                        {/* Card 3 */}
-                        <div className="card overflow-hidden p-0 border-none shadow-lg hover:shadow-xl transition-all h-full flex flex-col">
-                            <div style={{ width: '100%', height: '192px' }}>
-                                <img src={childEatingImg} alt="Nourishing Futures" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                            </div>
-                            <div className="p-6 flex-1 flex flex-col">
-                                <h3 className="text-xl font-bold mb-2">Nourishing Futures</h3>
-                                <p className="text-muted text-sm mb-4">Healthy meals provided to after-school programs ensure kids can focus on learning.</p>
-                                <div className="mt-auto text-primary font-bold text-sm">Read Story →</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            {/* How It Works */}
-            <section style={{ padding: '5rem 0', background: '#f8fafc' }}>
-                <div className="container text-center">
-                    <h2 style={{ fontSize: '2.5rem', marginBottom: '3rem', fontWeight: 'bold' }}>How It Works</h2>
-                    <div className="grid-3" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '2rem' }}>
-                        <div className="step">
-                            <div style={{ fontSize: '5rem', fontWeight: '900', color: '#e2e8f0', lineHeight: 1 }}>01</div>
-                            <h3 style={{ fontSize: '1.5rem', fontWeight: 'bold', margin: '1rem 0' }}>Post Donation</h3>
-                            <p className="text-muted">Share details about your surplus food donation through our app or website.</p>
-                        </div>
-                        <div className="step">
-                            <div style={{ fontSize: '5rem', fontWeight: '900', color: '#e2e8f0', lineHeight: 1 }}>02</div>
-                            <h3 style={{ fontSize: '1.5rem', fontWeight: 'bold', margin: '1rem 0' }}>Match & Rescue</h3>
-                            <p className="text-muted">A volunteer or partner agency matches with your donation and picks it up.</p>
-                        </div>
-                        <div className="step">
-                            <div style={{ fontSize: '5rem', fontWeight: '900', color: '#e2e8f0', lineHeight: 1 }}>03</div>
-                            <h3 style={{ fontSize: '1.5rem', fontWeight: 'bold', margin: '1rem 0' }}>Track Impact</h3>
-                            <p className="text-muted">See exactly where your food went and how many meals you provided.</p>
-                        </div>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-12">
+                        {[
+                            { step: "01", title: "Post Donation", desc: "Share details about your surplus food donation through our app." },
+                            { step: "02", title: "Match & Rescue", desc: "A volunteer or partner agency matches with your donation and picks it up." },
+                            { step: "03", title: "Track Impact", desc: "See exactly where your food went and how many meals you provided." }
+                        ].map((item, idx) => (
+                            <motion.div 
+                                key={idx}
+                                initial={{ opacity: 0, y: 30 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true }}
+                                transition={{ delay: idx * 0.2 }}
+                                className="relative p-10 bg-white rounded-3xl shadow-xl border border-gray-100"
+                            >
+                                <div className="absolute -top-10 left-10 text-8xl font-black text-gray-100/80 select-none pb-4">{item.step}</div>
+                                <div className="relative z-10 mt-6">
+                                    <h3 className="text-2xl font-bold text-gray-800 mb-4">{item.title}</h3>
+                                    <p className="text-gray-600 text-lg">{item.desc}</p>
+                                </div>
+                            </motion.div>
+                        ))}
                     </div>
                 </div>
             </section>

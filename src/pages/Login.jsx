@@ -1,42 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useData } from '../context/DataContext';
+import { useToast } from '../context/ToastContext';
 import communityImage from '../assets/images/community_share.png';
-import { ArrowLeft, MapPin, Navigation } from 'lucide-react';
+import { ArrowLeft, MapPin, Navigation, Mail, Lock } from 'lucide-react';
+import { motion } from 'framer-motion';
 
 const Login = () => {
     const { login } = useData();
+    const { showToast } = useToast();
     const navigate = useNavigate();
     const [formData, setFormData] = useState({ email: '', password: '', role: 'donor' });
     const [error, setError] = useState('');
     const [userLocation, setUserLocation] = useState(null);
     const [isLocating, setIsLocating] = useState(false);
-
-    // 3D Tilt Effect State
-    const [tiltStyles, setTiltStyles] = useState({});
-
-    const handleMouseMove = (e) => {
-        const { clientX, clientY, currentTarget } = e;
-        const { left, top, width, height } = currentTarget.getBoundingClientRect();
-
-        const x = (clientX - left) / width;
-        const y = (clientY - top) / height;
-
-        const tiltX = (0.5 - y) * 20; // Max 10 deg tilt
-        const tiltY = (x - 0.5) * 20;
-
-        setTiltStyles({
-            transform: `perspective(1000px) rotateX(${tiltX}deg) rotateY(${tiltY}deg) scale(1.02)`,
-            transition: 'transform 0.1s ease-out'
-        });
-    };
-
-    const handleMouseLeave = () => {
-        setTiltStyles({
-            transform: 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)',
-            transition: 'transform 0.5s ease-out'
-        });
-    };
+    const [isLoading, setIsLoading] = useState(false);
 
     const handleLocateMe = () => {
         setIsLocating(true);
@@ -55,65 +33,88 @@ const Login = () => {
         }
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
-        const result = login(formData.email, formData.password);
-        if (result.success) {
-            if (result.role !== formData.role) {
-                // For demo, we just warn but proceed or redirect based on actual role
-                // In a real app we might block or handle differently
-                console.warn(`Role mismatch: Selected ${formData.role} but user is ${result.role}`);
+        setIsLoading(true);
+        setError('');
+        
+        try {
+            const result = await login(formData.email, formData.password, formData.role);
+            
+            if (result.success) {
+                showToast('Welcome back! Successfully logged in.', 'success');
+                const targetRole = result.role || formData.role;
+                const rolePath = targetRole === 'donor' ? '/donor-dashboard' :
+                    targetRole === 'receiver' ? '/receiver-dashboard' :
+                        '/volunteer-dashboard';
+                navigate(rolePath);
+            } else {
+                showToast(result.message || 'Login failed', 'error');
+                setError(result.message);
             }
-
-            // In a real app, update the user's location on the backend here using 'userLocation'
-            if (userLocation) {
-                console.log("Updating login location:", userLocation);
-                // updateLocation(result.user.id, userLocation); // Imaginary function
-            }
-
-            const rolePath = result.role === 'donor' ? '/donor-dashboard' :
-                result.role === 'receiver' ? '/receiver-dashboard' :
-                    '/volunteer-dashboard';
-            navigate(rolePath);
-        } else {
-            setError(result.message);
+        } catch (err) {
+            showToast('An unexpected error occurred.', 'error');
+            setError('An unexpected error occurred.');
+            console.error(err);
+        } finally {
+            setIsLoading(false);
         }
     };
 
     return (
-        <div className="flex h-screen w-full bg-slate-50 overflow-hidden items-center justify-center">
+        <div className="flex min-h-screen w-full bg-slate-50 relative overflow-hidden items-center justify-center pt-28 pb-12 px-4">
+            {/* Background Decorations */}
+            <div className="absolute top-0 left-0 w-96 h-96 bg-orange-400/20 rounded-full blur-3xl -translate-y-1/2 -translate-x-1/2 z-0"></div>
+            <div className="absolute bottom-0 right-0 w-80 h-80 bg-blue-500/10 rounded-full blur-3xl translate-y-1/2 translate-x-1/2 z-0"></div>
 
-            <div
-                className="flex w-full max-w-5xl bg-white shadow-2xl rounded-[2rem] overflow-hidden"
-                style={{ height: '85vh', ...tiltStyles }}
-                onMouseMove={handleMouseMove}
-                onMouseLeave={handleMouseLeave}
+            <motion.div 
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6 }}
+                className="flex flex-col md:flex-row w-full max-w-5xl bg-white/80 backdrop-blur-xl shadow-2xl rounded-[2.5rem] overflow-hidden min-h-[650px] relative z-10 border border-white/50"
             >
                 {/* Left Side - Form Area */}
-                <div className="w-full md:w-1/2 flex flex-col justify-center px-8 md:px-12 relative z-10 bg-white/95 backdrop-blur-sm">
-                    <Link to="/" className="absolute top-8 left-8 text-muted hover:text-primary flex items-center gap-2 font-bold text-sm">
-                        <ArrowLeft size={18} /> Back
-                    </Link>
+                <div className="w-full md:w-1/2 flex flex-col p-8 md:p-12 relative">
+                    <div className="mb-8">
+                        <Link to="/" className="text-slate-400 hover:text-emerald-600 flex items-center gap-2 font-bold text-sm transition-colors w-fit group">
+                            <ArrowLeft size={16} className="group-hover:-translate-x-1 transition-transform" /> Back to Home
+                        </Link>
+                    </div>
 
-                    <div className="max-w-md w-full mx-auto">
-                        <h1 className="text-4xl font-black mb-2 text-slate-800 tracking-tight">Welcome Back!</h1>
-                        <p className="text-muted mb-8 font-medium">Your contribution changes lives.</p>
+                    <div className="flex-1 flex flex-col justify-center max-w-md w-full mx-auto">
+                        <motion.div
+                            initial={{ opacity: 0, x: -20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ delay: 0.2 }}
+                        >
+                            <h1 className="text-4xl font-black mb-3 text-slate-800 tracking-tight">Welcome Back!</h1>
+                            <p className="text-slate-500 mb-8 font-medium text-lg">Your contribution changes lives.</p>
+                        </motion.div>
 
-                        {error && <div className="bg-red-50 text-red-600 p-3 rounded-xl mb-6 text-sm border border-red-100 font-bold">{error}</div>}
+                        {error && (
+                            <motion.div 
+                                initial={{ opacity: 0, height: 0 }}
+                                animate={{ opacity: 1, height: 'auto' }}
+                                className="bg-red-50 text-red-600 p-4 rounded-xl mb-6 text-sm border border-red-100 font-bold flex items-center gap-2"
+                            >
+                                <span className="w-1.5 h-1.5 rounded-full bg-red-500"></span> {error}
+                            </motion.div>
+                        )}
 
                         <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-                            <div className="input-group">
-                                <label className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-2">Login As</label>
-                                <div className="grid grid-cols-3 gap-2">
+                            <div className="space-y-2">
+                                <label className="text-xs font-bold uppercase tracking-widest text-slate-400">Login As</label>
+                                <div className="grid grid-cols-3 gap-3">
                                     {['donor', 'receiver', 'volunteer'].map((role) => (
                                         <button
                                             key={role}
                                             type="button"
                                             onClick={() => setFormData({ ...formData, role: role })}
-                                            className={`py-2 text-[10px] font-black uppercase tracking-wider rounded-lg border-2 transition-all ${formData.role === role
-                                                    ? 'border-orange-500 bg-orange-50 text-orange-600 scale-105 shadow-sm'
-                                                    : 'border-slate-100 text-slate-400 hover:border-slate-200'
-                                                }`}
+                                            className={`py-3 text-[10px] sm:text-xs font-black uppercase tracking-wider rounded-xl border transition-all ${
+                                                formData.role === role
+                                                    ? 'border-transparent bg-gradient-to-r from-orange-500 to-pink-500 text-white shadow-lg shadow-orange-500/30 scale-105'
+                                                    : 'border-slate-200 text-slate-400 hover:border-slate-300 hover:bg-slate-50'
+                                            }`}
                                         >
                                             {role}
                                         </button>
@@ -121,76 +122,106 @@ const Login = () => {
                                 </div>
                             </div>
 
-                            <div className="input-group">
-                                <label className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-1">Email</label>
-                                <input
-                                    type="email"
-                                    required
-                                    className="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 transition-all font-semibold"
-                                    value={formData.email}
-                                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                                    placeholder="name@example.com"
-                                />
-                            </div>
-                            <div className="input-group">
-                                <label className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-1">Password</label>
-                                <input
-                                    type="password"
-                                    required
-                                    className="w-full p-3 border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 transition-all font-semibold"
-                                    value={formData.password}
-                                    onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                                    placeholder="••••••••"
-                                />
-                            </div>
-
-                            <div className="flex items-center justify-between gap-4">
-                                <div className="h-[1px] bg-slate-100 flex-1"></div>
-                                <span className="text-[10px] uppercase font-bold text-slate-300">Quick Actions</span>
-                                <div className="h-[1px] bg-slate-100 flex-1"></div>
+                            <div className="space-y-4">
+                                <div className="relative group">
+                                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-emerald-500 transition-colors" size={20} />
+                                    <input
+                                        type="email"
+                                        required
+                                        className="w-full pl-12 pr-4 py-4 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition-all font-semibold text-slate-700 placeholder:text-slate-300"
+                                        value={formData.email}
+                                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                                        placeholder="name@example.com"
+                                    />
+                                </div>
+                                <div className="relative group">
+                                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-emerald-500 transition-colors" size={20} />
+                                    <input
+                                        type="password"
+                                        required
+                                        className="w-full pl-12 pr-4 py-4 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-transparent outline-none transition-all font-semibold text-slate-700 placeholder:text-slate-300"
+                                        value={formData.password}
+                                        onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                                        placeholder="••••••••"
+                                    />
+                                </div>
                             </div>
 
                             <button
                                 type="button"
                                 onClick={handleLocateMe}
-                                className={`w-full py-2 rounded-xl border border-dashed flex items-center justify-center gap-2 text-xs font-bold transition-all ${userLocation
-                                        ? 'border-emerald-500 text-emerald-600 bg-emerald-50'
-                                        : 'border-slate-300 text-slate-400 hover:text-primary hover:border-primary'
-                                    }`}
+                                className={`w-full py-3 rounded-xl border border-dashed flex items-center justify-center gap-2 text-xs font-bold transition-all ${
+                                    userLocation
+                                        ? 'border-emerald-500 text-emerald-600 bg-emerald-50/50'
+                                        : 'border-slate-300 text-slate-400 hover:text-emerald-600 hover:border-emerald-400 hover:bg-emerald-50/30'
+                                }`}
                             >
-                                {isLocating ? 'Locating...' : userLocation ? <><MapPin size={14} /> Location Verified</> : <><Navigation size={14} /> Update My Location</>}
+                                {isLocating ? (
+                                    <span className="animate-pulse">Locating...</span>
+                                ) : userLocation ? (
+                                    <><MapPin size={16} /> Location Verified ({userLocation.lat.toFixed(2)}, {userLocation.lng.toFixed(2)})</>
+                                ) : (
+                                    <><Navigation size={16} /> Update My Location (Optional)</>
+                                )}
                             </button>
 
-                            <button type="submit" className="btn btn-primary w-full justify-center py-3 text-lg mt-2 shadow-xl shadow-orange-200 rounded-xl transform transition-transform hover:scale-[1.02]">
-                                Enter Dashboard
+                            <button 
+                                type="submit" 
+                                disabled={isLoading}
+                                className="w-full py-4 bg-slate-900 text-white font-bold text-lg rounded-xl shadow-xl hover:shadow-2xl hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                            >
+                                {isLoading ? (
+                                    <div className="w-6 h-6 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                                ) : (
+                                    'Sign In'
+                                )}
                             </button>
 
-                            <div className="text-center text-sm text-slate-400 mt-4 font-medium">
-                                No account? <Link to="/register" className="text-primary font-bold hover:underline">Join Us</Link>
+                            <div className="text-center text-sm text-slate-500 font-medium">
+                                Don't have an account? <Link to="/register" className="text-emerald-600 font-bold hover:underline">Join the Mission</Link>
                             </div>
                         </form>
                     </div>
                 </div>
 
                 {/* Right Side - Image Area */}
-                <div className="hidden md:block md:w-1/2 relative bg-slate-900">
-                    <div className="absolute inset-0 bg-gradient-to-br from-orange-500/20 to-blue-600/20 z-10 mix-blend-overlay"></div>
-                    <img
+                <div className="hidden md:block md:w-1/2 relative bg-slate-900 overflow-hidden">
+                    <div className="absolute inset-0 bg-gradient-to-br from-emerald-900/40 to-slate-900/60 z-10 mix-blend-multiply"></div>
+                    <motion.img
+                        initial={{ scale: 1.1 }}
+                        animate={{ scale: 1 }}
+                        transition={{ duration: 20, repeat: Infinity, repeatType: "reverse" }}
                         src={communityImage}
                         alt="Community Sharing"
-                        className="w-full h-full object-cover opacity-80"
+                        className="w-full h-full object-cover opacity-90"
                     />
-                    <div className="absolute bottom-0 left-0 right-0 p-12 z-20 bg-gradient-to-t from-slate-900 via-slate-900/80 to-transparent text-white">
-                        <h2 className="text-3xl font-black mb-4 leading-tight">"Hunger is not a problem. It is an obscenity."</h2>
-                        <div className="flex items-center gap-4">
-                            <div className="flex -space-x-2">
-                                {[1, 2, 3].map(i => <div key={i} className="w-8 h-8 rounded-full bg-slate-700 border-2 border-slate-900"></div>)}
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent z-20"></div>
+                    
+                    <div className="absolute bottom-0 left-0 right-0 p-12 z-30 text-white">
+                        <motion.div
+                            initial={{ opacity: 0, y: 30 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.4 }}
+                        >
+                            <div className="w-16 h-1 bg-emerald-500 mb-6 rounded-full"></div>
+                            <h2 className="text-4xl font-black mb-6 leading-tight">"Hunger is not a problem. It is an obscenity."</h2>
+                            <div className="flex items-center gap-4 bg-white/10 backdrop-blur-md p-4 rounded-2xl border border-white/10 w-fit">
+                                <div className="flex -space-x-4">
+                                    {[1, 2, 3, 4].map(i => (
+                                        <div key={i} className={`w-10 h-10 rounded-full border-2 border-slate-900 bg-slate-800 flex items-center justify-center text-xs font-bold overflow-hidden`}>
+                                            <img src={`https://i.pravatar.cc/100?img=${10+i}`} alt="User" />
+                                        </div>
+                                    ))}
+                                </div>
+                                <div>
+                                    <p className="text-sm font-bold text-white">+2,400 Volunteers</p>
+                                    <p className="text-xs text-emerald-400">Active right now</p>
+                                </div>
                             </div>
-                            <p className="text-sm font-bold opacity-80">+2,400 Volunteers active now</p>
-                        </div>
+                        </motion.div>
                     </div>
                 </div>
-            </div>
+            </motion.div>
         </div>
     );
 };

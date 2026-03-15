@@ -2,59 +2,54 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 
 const DataContext = createContext();
 
-// Mock Initial Data
-const INITIAL_USERS = [
-    { id: 'u1', email: 'donor@example.com', password: 'password', name: 'Pratik Raj', role: 'donor', location: { lat: 28.6100, lng: 77.2050 } },
-    { id: 1, email: 'hope@example.com', password: 'password', name: 'Hope Orphanage', role: 'receiver', location: { lat: 28.6139, lng: 77.2090 }, needsList: ["Milk (20L)", "Rice (50kg)"] },
-    { id: 'v1', email: 'volunteer@example.com', password: 'password', name: 'Rahul Sharma', role: 'volunteer', location: { lat: 28.6180, lng: 77.2120 } }
-];
-
-const INITIAL_RECEIVERS = [
-    { id: 1, name: "Hope Orphanage", lat: 28.6139, lng: 77.2090, need: "Milk, Rice", needsList: ["Milk (20L)", "Rice (50kg)"], people: 45, type: "Orphanage" },
-    { id: 2, name: "City Shelter", lat: 28.6200, lng: 77.2100, need: "Blankets, Bread", needsList: ["Bread (100 loaves)", "Blankets (20)"], people: 120, type: "Shelter" },
-    { id: 3, name: "Community Kitchen", lat: 28.6050, lng: 77.2150, need: "Vegetables, Oil", needsList: ["Potatoes (30kg)", "Cooking Oil (15L)"], people: 200, type: "NGO" },
-    { id: 4, name: "Elder Care Home", lat: 28.6250, lng: 77.2000, need: "Fruits, Medicines", needsList: ["Bananas (5 Dozen)", "Apples (10kg)"], people: 30, type: "Old Age Home" },
-];
-
-const INITIAL_DONATIONS = [
-    { id: 101, donorId: 'u1', donorName: 'Pratik Raj', receiverId: 1, items: "Milk (10L)", date: "2026-01-18", status: "Delivered", kg: 10, peopleHelped: 40, category: 'Food' },
-    { id: 102, donorId: 'u1', donorName: 'Pratik Raj', receiverId: 2, items: "Bread (50 loaves)", date: "2026-01-19", status: "In Transit", kg: 15, peopleHelped: 50, category: 'Packed item' },
-];
-
-// Helper to get from localStorage or return default
-const getStorageItem = (key, defaultValue) => {
-    const stored = localStorage.getItem(key);
-    return stored ? JSON.parse(stored) : defaultValue;
-};
-
 export const DataProvider = ({ children }) => {
-    const [receivers, setReceivers] = useState(() => getStorageItem('receivers', INITIAL_RECEIVERS));
-    const [donations, setDonations] = useState(() => getStorageItem('donations', INITIAL_DONATIONS));
-    const [users, setUsers] = useState(() => getStorageItem('users', INITIAL_USERS));
+    const [receivers, setReceivers] = useState([]);
+    const [donations, setDonations] = useState([]);
+    const [users, setUsers] = useState([]);
+    const [currentUser, setCurrentUser] = useState(() => {
+        const saved = localStorage.getItem('currentUser');
+        return saved ? JSON.parse(saved) : null;
+    });
+    const [loading, setLoading] = useState(true);
 
-    const [currentUser, setCurrentUser] = useState(() => getStorageItem('currentUser', null));
-
-    // Persist to localStorage whenever state changes
+    // Initial Data Fetch
     useEffect(() => {
-        localStorage.setItem('receivers', JSON.stringify(receivers));
-    }, [receivers]);
+        if (currentUser) {
+            // Re-validate token if we had one, or just fetch data
+            // For now, just fetching data is enough as we don't have strict token expiry handling in this demo
+        }
+        fetchData();
+    }, []);
 
-    useEffect(() => {
-        localStorage.setItem('donations', JSON.stringify(donations));
-    }, [donations]);
+    const fetchData = async () => {
+        try {
+            setLoading(true);
+            const [usersRes, donationsRes] = await Promise.all([
+                fetch('/api/users'),
+                fetch('/api/donations')
+            ]);
 
-    useEffect(() => {
-        localStorage.setItem('users', JSON.stringify(users));
-    }, [users]);
+            const usersData = await usersRes.json();
+            const donationsData = await donationsRes.json();
 
-    useEffect(() => {
-        localStorage.setItem('currentUser', JSON.stringify(currentUser));
-    }, [currentUser]);
+            setUsers(usersData);
+            setReceivers(usersData.filter(u => u.role === 'receiver').map(u => ({
+                ...u,
+                id: u._id, // Ensure ID mapping
+                ...u.receiverData
+            })));
+            setDonations(donationsData.map(d => ({ ...d, id: d._id })));
+        } catch (error) {
+            console.error("Error fetching data:", error);
+        } finally {
+            setLoading(false);
+        }
+    };
 
     // Calculate User Stats
     const getDonorStats = () => {
         if (!currentUser) return { totalDonations: 0, totalFood: 0, totalPeople: 0, envImpact: 0, wasteAvoided: 0 };
-        const myDonations = donations.filter(d => d.donorId === currentUser.id);
+        const myDonations = donations.filter(d => d.donorId === currentUser._id);
         const totalFood = myDonations.reduce((acc, curr) => acc + (curr.kg || 0), 0);
         const totalPeople = myDonations.reduce((acc, curr) => acc + (curr.peopleHelped || 0), 0);
 
@@ -72,7 +67,7 @@ export const DataProvider = ({ children }) => {
 
     const getReceiverStats = () => {
         if (!currentUser || currentUser.role !== 'receiver') return [];
-        const myDonations = donations.filter(d => d.receiverId === currentUser.id);
+        const myDonations = donations.filter(d => d.receiverId === currentUser._id);
 
         // Group by donor to see who donated how much
         const donorStats = myDonations.reduce((acc, curr) => {
@@ -88,86 +83,158 @@ export const DataProvider = ({ children }) => {
         return Object.values(donorStats);
     };
 
-    const login = (email, password) => {
-        const user = users.find(u => u.email === email && u.password === password);
-        if (user) {
-            setCurrentUser(user);
-            return { success: true, role: user.role };
+    const login = async (email, password, role) => {
+        try {
+            const res = await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password, role })
+            });
+            const data = await res.json();
+            if (res.ok) {
+                setCurrentUser(data);
+                localStorage.setItem('currentUser', JSON.stringify(data));
+                return { success: true, role: data.role };
+            } else {
+                return { success: false, message: data.message };
+            }
+        } catch (error) {
+            return { success: false, message: 'Network Error' };
         }
-        return { success: false, message: 'Invalid credentials' };
     };
 
     const logout = () => {
         setCurrentUser(null);
+        localStorage.removeItem('currentUser');
     };
 
-    const registerUser = (userData) => {
-        const newUser = {
-            id: Date.now(),
-            ...userData
-        };
-
-        setUsers([...users, newUser]);
-
-        if (userData.role === 'receiver') {
-            const newReceiver = {
-                id: newUser.id,
-                name: newUser.name,
-                lat: newUser.location.lat,
-                lng: newUser.location.lng,
-                need: 'Recently Joined',
-                needsList: [],
-                people: 0,
-                type: 'NGO'
-            };
-            setReceivers([...receivers, newReceiver]);
+    const registerUser = async (userData) => {
+        try {
+            const res = await fetch('/api/auth/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(userData)
+            });
+            const data = await res.json();
+            if (res.ok) {
+                setCurrentUser(data);
+                localStorage.setItem('currentUser', JSON.stringify(data));
+                // Refresh local lists
+                fetchData();
+                return { success: true, role: data.role };
+            } else {
+                console.error(data.message);
+                return { success: false, message: data.message || 'Registration failed' };
+            }
+        } catch (error) {
+            console.error(error);
+            return { success: false, message: 'Network Error' };
         }
-
-        setCurrentUser(newUser);
-        return true;
     };
 
-    const addDonation = (donation) => {
+    const addDonation = async (donation) => {
         const newDonation = {
-            id: Date.now(),
-            donorId: currentUser.id,
+            donorId: currentUser._id,
             donorName: currentUser.name || 'Anonymous',
-            date: new Date().toISOString().split('T')[0],
-            status: "Pending",
             ...donation
         };
-        setDonations([newDonation, ...donations]);
+        try {
+            const res = await fetch('/api/donations', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(newDonation)
+            });
+            if (res.ok) {
+                fetchData(); // Refresh donations
+                return true;
+            }
+            return false;
+        } catch (error) {
+            console.error("Error adding donation", error);
+            return false;
+        }
     };
 
-    const updateDonationStatus = (id, newStatus) => {
-        setDonations(donations.map(d =>
-            d.id === id ? { ...d, status: newStatus } : d
-        ));
+    const updateDonationStatus = async (id, newStatus) => {
+        try {
+            const res = await fetch(`/api/donations/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status: newStatus })
+            });
+            if (res.ok) {
+                // Optimistic update
+                setDonations(donations.map(d =>
+                    d.id === id ? { ...d, status: newStatus } : d
+                ));
+                return true;
+            }
+            return false;
+        } catch (error) {
+            console.error("Error updating status", error);
+            return false;
+        }
     };
 
     const getMapMarkers = (role) => {
-        // As requested: "every user can see the location of donar and reciver and volentier"
-        // So we return ALL markers regardless of the role passed, or we can just return everything.
-        
-        const donors = users.filter(u => u.role === 'donor').map(u => ({
-            id: u.id,
+        // Map users to markers
+        const markers = users.map(u => ({
+            id: u._id,
             name: u.name,
-            lat: u.location.lat,
-            lng: u.location.lng,
-            markerType: 'donor'
-        }));
+            lat: u.location?.lat,
+            lng: u.location?.lng,
+            markerType: u.role,
+            // For receivers
+            need: u.receiverData?.need
+        })).filter(m => m.lat && m.lng); // Only those with location
 
-        const volunteers = users.filter(u => u.role === 'volunteer').map(u => ({
-            id: u.id,
-            name: u.name,
-            lat: u.location.lat,
-            lng: u.location.lng,
-            markerType: 'volunteer'
-        }));
+        return markers;
+    };
 
-        const receiversMarkers = receivers.map(r => ({ ...r, markerType: 'receiver' }));
+    // Feedback API
+    const submitFeedback = async (feedbackData) => {
+        if (!currentUser) return { success: false, message: 'Must be logged in' };
+        try {
+            const res = await fetch('/api/feedback', {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'user-id': currentUser._id
+                },
+                body: JSON.stringify(feedbackData)
+            });
+            const data = await res.json();
+            return { success: res.ok, message: data.message || 'Feedback submitted' };
+        } catch (error) {
+            return { success: false, message: 'Network error' };
+        }
+    };
 
-        return [...donors, ...volunteers, ...receiversMarkers];
+    const getUserFeedback = async () => {
+        if (!currentUser) return [];
+        try {
+            const res = await fetch('/api/feedback/mine', {
+                headers: { 'user-id': currentUser._id }
+            });
+            if (res.ok) return await res.json();
+            return [];
+        } catch (error) {
+            console.error(error);
+            return [];
+        }
+    };
+
+    const deleteFeedback = async (id) => {
+        if (!currentUser) return false;
+        try {
+            const res = await fetch(`/api/feedback/${id}`, {
+                method: 'DELETE',
+                headers: { 'user-id': currentUser._id }
+            });
+            return res.ok;
+        } catch (error) {
+            return false;
+        }
     };
 
     return (
@@ -176,6 +243,7 @@ export const DataProvider = ({ children }) => {
             donations,
             users,
             currentUser,
+            loading,
             setCurrentUser,
             login,
             logout,
@@ -184,7 +252,10 @@ export const DataProvider = ({ children }) => {
             getReceiverStats,
             addDonation,
             updateDonationStatus,
-            getMapMarkers
+            getMapMarkers,
+            submitFeedback, 
+            getUserFeedback, 
+            deleteFeedback
         }}>
             {children}
         </DataContext.Provider>
